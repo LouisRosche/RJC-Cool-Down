@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RJC Cool Down & WOOP Reset</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        @page {
+            size: 8.5in 11in;
+            margin: 0.5in;
+        }
+        
+        body {
+            font-family: 'Comic Sans MS', 'Segoe UI', sans-serif;
+            line-height: 1.4;
+            color: #2c3e50;
+            background: white;
+            padding: 20px;
+        }
+        
+        .sheet {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            position: relative;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            color: white;
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            font-size: 1.8em;
+            margin-bottom: 5px;
+        }
+        
+        .subtitle {
+            font-size: 1em;
+            opacity: 0.95;
+        }
+        
+        .phase {
+            margin-bottom: 25px;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+            page-break-inside: avoid;
+        }
+        
+        .phase-1 {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+        }
+        
+        .phase-2 {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        }
+        
+        .phase-3 {
+            background: linear-gradient(135deg, #fdcbf1 0%, #e6dee9 100%);
+        }
+        
+        .phase-4 {
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+        }
+        
+        .phase-5 {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+        
+        .phase-title {
+            font-size: 1.3em;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .phase-icon {
+            font-size: 1.5em;
+        }
+        
+        .time-note {
+            font-size: 0.9em;
+            color: #666;
+            font-style: italic;
+            margin-bottom: 10px;
+        }
+        
+        .body-scan {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .body-option {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .body-option:hover {
+            border-color: #667eea;
+            transform: scale(1.05);
+        }
+        
+        .emoji-scale {
+            display: flex;
+            justify-content: space-between;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+        
+        .emoji-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 60px;
+        }
+        
+        .emoji-option:hover {
+            background: rgba(102, 126, 234, 0.1);
+            transform: scale(1.1);
+        }
+        
+        .emoji {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+        
+        .emoji-label {
+            font-size: 0.8em;
+            text-align: center;
+        }
+        
+        input[type="text"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            font-family: inherit;
+            background: white;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        textarea {
+            min-height: 60px;
+            resize: vertical;
+        }
+        
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: white;
+            padding: 8px;
+            border-radius: 5px;
+        }
+        
+        .checkbox-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        .checkbox-item label {
+            cursor: pointer;
+            font-size: 0.95em;
+        }
+        
+        .impact-circles {
+            display: flex;
+            justify-content: space-around;
+            margin: 15px 0;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .impact-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 3px solid #667eea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9em;
+            text-align: center;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .impact-circle:hover {
+            background: rgba(102, 126, 234, 0.1);
+            transform: scale(1.05);
+        }
+        
+        .woop-mini {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .woop-box {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            border: 2px solid #667eea;
+        }
+        
+        .woop-label {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+        
+        .strategy-options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .strategy-card {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .strategy-card:hover {
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+        
+        .strategy-icon {
+            font-size: 1.5em;
+        }
+        
+        .ready-checklist {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+        
+        .ready-item {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+            gap: 10px;
+        }
+        
+        .ready-checkbox {
+            width: 25px;
+            height: 25px;
+            border: 2px solid #667eea;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .ready-checkbox:hover {
+            background: rgba(102, 126, 234, 0.1);
+        }
+        
+        .commitment-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            border: 3px solid #667eea;
+            margin: 15px 0;
+        }
+        
+        .signature-line {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+            align-items: flex-end;
+        }
+        
+        .signature-field {
+            flex: 1;
+            border-bottom: 2px solid #667eea;
+            padding: 5px;
+        }
+        
+        .staff-section {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border: 2px dashed #999;
+        }
+        
+        .staff-title {
+            color: #666;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .affirmation {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.1em;
+            margin: 20px 0;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 600;
+        }
+        
+        .progress-dots {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ddd;
+            transition: all 0.3s ease;
+        }
+        
+        .dot.active {
+            background: #667eea;
+            transform: scale(1.3);
+        }
+        
+        @media print {
+            body {
+                padding: 0;
+            }
+            .sheet {
+                max-width: 100%;
+            }
+            .phase {
+                page-break-inside: avoid;
+            }
+        }
+        
+        .visual-scale {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .scale-line {
+            flex: 1;
+            height: 30px;
+            background: linear-gradient(90deg, #ff4444 0%, #ffaa00 25%, #ffdd00 50%, #88dd00 75%, #00dd00 100%);
+            border-radius: 15px;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .scale-marker {
+            position: absolute;
+            width: 4px;
+            height: 40px;
+            background: #333;
+            border-radius: 2px;
+            top: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+    </style>
+</head>
+<body>
+    <div class="sheet">
+        <div class="header">
+            <h1>🌟 My Cool Down & Reset Journey</h1>
+            <p class="subtitle">Taking time to reset, reflect, and return stronger</p>
+        </div>
+        
+        <!-- Phase 1: Emotional Regulation -->
+        <div class="phase phase-1">
+            <div class="phase-title">
+                <span class="phase-icon">🌊</span>
+                <span>Phase 1: Calm My Body & Mind</span>
+            </div>
+            <p class="time-note">Take 2-3 minutes. There's no rush.</p>
+            
+            <label>First, what's happening in my body right now?</label>
+            <div class="body-scan">
+                <div class="body-option">
+                    <div>💓</div>
+                    <div>Heart racing</div>
+                </div>
+                <div class="body-option">
+                    <div>😤</div>
+                    <div>Breathing fast</div>
+                </div>
+                <div class="body-option">
+                    <div>✊</div>
+                    <div>Muscles tight</div>
+                </div>
+                <div class="body-option">
+                    <div>🔥</div>
+                    <div>Feeling hot</div>
+                </div>
+                <div class="body-option">
+                    <div>💧</div>
+                    <div>Tears/crying</div>
+                </div>
+                <div class="body-option">
+                    <div>🌪️</div>
+                    <div>Can't sit still</div>
+                </div>
+            </div>
+            
+            <label>How am I feeling? (Circle all that apply)</label>
+            <div class="emoji-scale">
+                <div class="emoji-option">
+                    <div class="emoji">😤</div>
+                    <div class="emoji-label">Angry</div>
+                </div>
+                <div class="emoji-option">
+                    <div class="emoji">😢</div>
+                    <div class="emoji-label">Sad</div>
+                </div>
+                <div class="emoji-option">
+                    <div class="emoji">😰</div>
+                    <div class="emoji-label">Anxious</div>
+                </div>
+                <div class="emoji-option">
+                    <div class="emoji">😔</div>
+                    <div class="emoji-label">Disappointed</div>
+                </div>
+                <div class="emoji-option">
+                    <div class="emoji">😒</div>
+                    <div class="emoji-label">Annoyed</div>
+                </div>
+                <div class="emoji-option">
+                    <div class="emoji">😕</div>
+                    <div class="emoji-label">Confused</div>
+                </div>
+                <div class="emoji-option">
+                    <div class="emoji">😞</div>
+                    <div class="emoji-label">Embarrassed</div>
+                </div>
+            </div>
+            
+            <label>I need a minute to: (Check what helps you)</label>
+            <div class="checkbox-group">
+                <div class="checkbox-item">
+                    <input type="checkbox" id="breathe">
+                    <label for="breathe">Take 5 deep breaths</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="walk">
+                    <label for="walk">Walk around the room</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="water">
+                    <label for="water">Get a drink of water</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="squeeze">
+                    <label for="squeeze">Squeeze stress ball</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="draw">
+                    <label for="draw">Doodle or draw</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="count">
+                    <label for="count">Count to 100</label>
+                </div>
+            </div>
+            
+            <label>On a scale of 1-10, how ready am I to think clearly?</label>
+            <div class="visual-scale">
+                <span>1 😤</span>
+                <div class="scale-line">
+                    <div class="scale-marker"></div>
+                </div>
+                <span>10 😌</span>
+            </div>
+            <p style="font-size: 0.9em; color: #666; font-style: italic;">If below 5, keep using calming strategies. It's okay to take your time.</p>
+        </div>
+        
+        <!-- Phase 2: What Happened -->
+        <div class="phase phase-2">
+            <div class="phase-title">
+                <span class="phase-icon">🔍</span>
+                <span>Phase 2: What Happened?</span>
+            </div>
+            
+            <label>In my own words, what happened? (Just facts, like a camera would see)</label>
+            <textarea placeholder="Example: I was talking to my friend during the lesson. The teacher asked me to stop. I kept talking. She asked me to come here."></textarea>
+            
+            <label>What was happening for me BEFORE this? (Check any that apply)</label>
+            <div class="checkbox-group">
+                <div class="checkbox-item">
+                    <input type="checkbox" id="tired">
+                    <label for="tired">Tired/didn't sleep well</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="hungry">
+                    <label for="hungry">Hungry/haven't eaten</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="home">
+                    <label for="home">Stuff at home</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="friends">
+                    <label for="friends">Drama with friends</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="confused">
+                    <label for="confused">Confused about work</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="bored">
+                    <label for="bored">Bored/understimulated</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="overwhelmed">
+                    <label for="overwhelmed">Feeling overwhelmed</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="other">
+                    <label for="other">Something else</label>
+                </div>
+            </div>
+            
+            <label>What need was I trying to meet? (Be honest - this helps you understand yourself)</label>
+            <textarea placeholder="Example: I needed to tell my friend something important, I needed a break, I needed help but didn't know how to ask..."></textarea>
+        </div>
+        
+        <!-- Phase 3: Impact & Empathy -->
+        <div class="phase phase-3">
+            <div class="phase-title">
+                <span class="phase-icon">💭</span>
+                <span>Phase 3: Who Was Affected?</span>
+            </div>
+            
+            <label>Click the circles that apply - Who did my actions affect?</label>
+            <div class="impact-circles">
+                <div class="impact-circle">Me</div>
+                <div class="impact-circle">Teacher</div>
+                <div class="impact-circle">Classmates</div>
+                <div class="impact-circle">Friend(s)</div>
+                <div class="impact-circle">Learning</div>
+            </div>
+            
+            <label>How do I think others felt? (Try to step in their shoes)</label>
+            <textarea placeholder="Example: My teacher probably felt frustrated. My classmates might have been distracted..."></textarea>
+            
+            <label>How did this affect MY goals?</label>
+            <textarea placeholder="Think about: Did this help or hurt my learning? My relationships? My future?"></textarea>
+        </div>
+        
+        <!-- Phase 4: WOOP Reset -->
+        <div class="phase phase-4">
+            <div class="phase-title">
+                <span class="phase-icon">🎯</span>
+                <span>Phase 4: My WOOP Reset</span>
+            </div>
+            
+            <div class="woop-mini">
+                <div class="woop-box">
+                    <div class="woop-label">🌟 WISH: When I go back...</div>
+                    <textarea placeholder="I wish to... (be specific)"></textarea>
+                </div>
+                <div class="woop-box">
+                    <div class="woop-label">✨ OUTCOME: Best result...</div>
+                    <textarea placeholder="If I succeed, then..."></textarea>
+                </div>
+                <div class="woop-box">
+                    <div class="woop-label">🚧 OBSTACLE: What might stop me...</div>
+                    <textarea placeholder="Inside me, I might feel..."></textarea>
+                </div>
+                <div class="woop-box">
+                    <div class="woop-label">📋 PLAN: If-Then...</div>
+                    <textarea placeholder="If [obstacle], then I will..."></textarea>
+                </div>
+            </div>
+            
+            <label>Which strategy will help me most when I return?</label>
+            <div class="strategy-options">
+                <div class="strategy-card">
+                    <span class="strategy-icon">🪑</span>
+                    <span>Ask to move my seat</span>
+                </div>
+                <div class="strategy-card">
+                    <span class="strategy-icon">✋</span>
+                    <span>Ask for help when confused</span>
+                </div>
+                <div class="strategy-card">
+                    <span class="strategy-icon">📝</span>
+                    <span>Write thoughts instead of saying them</span>
+                </div>
+                <div class="strategy-card">
+                    <span class="strategy-icon">🎯</span>
+                    <span>Focus on my personal goal</span>
+                </div>
+                <div class="strategy-card">
+                    <span class="strategy-icon">🤝</span>
+                    <span>Apologize and repair relationships</span>
+                </div>
+                <div class="strategy-card">
+                    <span class="strategy-icon">💭</span>
+                    <span>Use my coping strategy from my plan</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Phase 5: Repair & Return -->
+        <div class="phase phase-5">
+            <div class="phase-title">
+                <span class="phase-icon">🔄</span>
+                <span>Phase 5: Repair & Return Plan</span>
+            </div>
+            
+            <label>Do I need to repair any relationships? If yes, what will I say/do?</label>
+            <textarea placeholder="Example: I'll apologize to Ms. Johnson for disrupting class. I'll tell her I understand why she was frustrated."></textarea>
+            
+            <div class="ready-checklist">
+                <p style="font-weight: bold; margin-bottom: 10px;">I'm ready to return when I can check ALL of these:</p>
+                <div class="ready-item">
+                    <div class="ready-checkbox">□</div>
+                    <span>I feel calm enough to focus</span>
+                </div>
+                <div class="ready-item">
+                    <div class="ready-checkbox">□</div>
+                    <span>I understand what I did and why it was a problem</span>
+                </div>
+                <div class="ready-item">
+                    <div class="ready-checkbox">□</div>
+                    <span>I have a plan for what to do differently</span>
+                </div>
+                <div class="ready-item">
+                    <div class="ready-checkbox">□</div>
+                    <span>I'm ready to learn (not just sitting quietly)</span>
+                </div>
+                <div class="ready-item">
+                    <div class="ready-checkbox">□</div>
+                    <span>I can be respectful to everyone</span>
+                </div>
+            </div>
+            
+            <div class="commitment-box">
+                <p style="font-weight: bold; margin-bottom: 10px;">My Commitment:</p>
+                <p>When I return to class, I commit to:</p>
+                <textarea placeholder="Be specific about what you'll do..."></textarea>
+                
+                <div class="signature-line">
+                    <div>
+                        <label>My signature:</label>
+                        <div class="signature-field"></div>
+                    </div>
+                    <div>
+                        <label>Time:</label>
+                        <div class="signature-field"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="affirmation">
+            💪 "This moment doesn't define me. My response to it does. I'm learning and growing." 💪
+        </div>
+        
+        <!-- Staff Section -->
+        <div class="staff-section">
+            <p class="staff-title">RJC Staff Use Only:</p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div>
+                    <label>Student demonstrated reflection:</label>
+                    <select>
+                        <option>Choose...</option>
+                        <option>Yes - Ready to return</option>
+                        <option>Partial - Needs support</option>
+                        <option>Not yet - More time needed</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Follow-up needed:</label>
+                    <select>
+                        <option>Choose...</option>
+                        <option>None</option>
+                        <option>Check-in tomorrow</option>
+                        <option>Parent contact</option>
+                        <option>Counselor referral</option>
+                        <option>Restorative circle</option>
+                        <option>BIP adjustment</option>
+                    </select>
+                </div>
+            </div>
+            <div style="margin-top: 15px;">
+                <label>Additional notes:</label>
+                <textarea placeholder="Observations, supports provided, recommendations..."></textarea>
+            </div>
+            <div class="signature-line" style="margin-top: 15px;">
+                <div>
+                    <label>Staff name:</label>
+                    <div class="signature-field"></div>
+                </div>
+                <div>
+                    <label>Time returned:</label>
+                    <div class="signature-field"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Make elements interactive for digital use
+        document.querySelectorAll('.body-option, .emoji-option, .impact-circle, .strategy-card').forEach(element => {
+            element.addEventListener('click', function() {
+                this.style.background = this.style.background === 'rgba(102, 126, 234, 0.3)' ? '' : 'rgba(102, 126, 234, 0.3)';
+            });
+        });
+        
+        document.querySelectorAll('.ready-checkbox').forEach(checkbox => {
+            checkbox.addEventListener('click', function() {
+                this.textContent = this.textContent === '□' ? '✓' : '□';
+                this.style.color = this.textContent === '✓' ? '#667eea' : '';
+            });
+        });
+        
+        // Scale interaction
+        document.querySelector('.scale-line').addEventListener('click', function(e) {
+            const rect = this.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const percentage = (x / rect.width) * 100;
+            document.querySelector('.scale-marker').style.left = percentage + '%';
+        });
+    </script>
+</body>
+</html>
